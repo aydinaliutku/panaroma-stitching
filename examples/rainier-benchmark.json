@@ -1,0 +1,146 @@
+{
+  "input": [
+    "02.jpg",
+    "03.jpg",
+    "04.jpg"
+  ],
+  "image_sizes": [
+    [
+      720,
+      540
+    ],
+    [
+      720,
+      540
+    ],
+    [
+      720,
+      540
+    ]
+  ],
+  "python": "3.12.16",
+  "opencv": "4.14.0",
+  "numpy": "2.3.5",
+  "settings": {
+    "ratio": 0.75,
+    "threshold_px": 3.0,
+    "max_iterations": 2000,
+    "seed": 42,
+    "estimator_repeats": 3,
+    "opencv_threads": 1
+  },
+  "pairs": [
+    {
+      "feature": "orb",
+      "pair": [
+        "02.jpg",
+        "03.jpg"
+      ],
+      "estimator": "numpy",
+      "matches": 10,
+      "inliers": 5,
+      "inlier_ratio": 0.5,
+      "median_inlier_error_px": 4.752123415648126e-12,
+      "matching_ms": 95.86,
+      "median_estimation_ms": 276.661
+    },
+    {
+      "feature": "orb",
+      "pair": [
+        "02.jpg",
+        "03.jpg"
+      ],
+      "estimator": "opencv",
+      "matches": 10,
+      "inliers": 5,
+      "inlier_ratio": 0.5,
+      "median_inlier_error_px": 0.14316480293804176,
+      "matching_ms": 95.86,
+      "median_estimation_ms": 1.198
+    },
+    {
+      "feature": "orb",
+      "pair": [
+        "03.jpg",
+        "04.jpg"
+      ],
+      "estimator": "numpy",
+      "matches": 27,
+      "inliers": 15,
+      "inlier_ratio": 0.5555555555555556,
+      "median_inlier_error_px": 0.7092703903136308,
+      "matching_ms": 159.436,
+      "median_estimation_ms": 331.249
+    },
+    {
+      "feature": "orb",
+      "pair": [
+        "03.jpg",
+        "04.jpg"
+      ],
+      "estimator": "opencv",
+      "matches": 27,
+      "inliers": 12,
+      "inlier_ratio": 0.4444444444444444,
+      "median_inlier_error_px": 1.5070089045640591,
+      "matching_ms": 159.436,
+      "median_estimation_ms": 0.705
+    },
+    {
+      "feature": "sift",
+      "pair": [
+        "02.jpg",
+        "03.jpg"
+      ],
+      "estimator": "numpy",
+      "matches": 20,
+      "inliers": 12,
+      "inlier_ratio": 0.6,
+      "median_inlier_error_px": 0.2553637674716333,
+      "matching_ms": 221.598,
+      "median_estimation_ms": 279.326
+    },
+    {
+      "feature": "sift",
+      "pair": [
+        "02.jpg",
+        "03.jpg"
+      ],
+      "estimator": "opencv",
+      "matches": 20,
+      "inliers": 10,
+      "inlier_ratio": 0.5,
+      "median_inlier_error_px": 0.8432026889355847,
+      "matching_ms": 221.598,
+      "median_estimation_ms": 0.521
+    },
+    {
+      "feature": "sift",
+      "pair": [
+        "03.jpg",
+        "04.jpg"
+      ],
+      "estimator": "numpy",
+      "matches": 66,
+      "inliers": 51,
+      "inlier_ratio": 0.7727272727272727,
+      "median_inlier_error_px": 0.5698030287926823,
+      "matching_ms": 219.794,
+      "median_estimation_ms": 284.587
+    },
+    {
+      "feature": "sift",
+      "pair": [
+        "03.jpg",
+        "04.jpg"
+      ],
+      "estimator": "opencv",
+      "matches": 66,
+      "inliers": 51,
+      "inlier_ratio": 0.7727272727272727,
+      "median_inlier_error_px": 0.5665400489943099,
+      "matching_ms": 219.794,
+      "median_estimation_ms": 0.274
+    }
+  ]
+}

@@ -135,14 +135,12 @@ def ransac_homography(
     return best_h, best_mask
 
 
-def match_pair(
+def match_features(
     image_a: np.ndarray,
     image_b: np.ndarray,
     feature: str,
     ratio: float,
-    ransac_iterations: int,
-    ransac_threshold: float,
-) -> MatchResult:
+) -> tuple[list[cv2.KeyPoint], list[cv2.KeyPoint], list[cv2.DMatch]]:
     if not 0 < ratio < 1:
         raise ValueError("The match ratio must be between 0 and 1")
     extractor, norm_type = create_feature_extractor(feature)
@@ -160,9 +158,25 @@ def match_pair(
                 good.append(first)
     if len(good) < 4:
         raise RuntimeError(f"Only {len(good)} good matches found; at least 4 are required")
+    return kp_a, kp_b, good
 
-    src = np.float64([kp_a[m.queryIdx].pt for m in good])
-    dst = np.float64([kp_b[m.trainIdx].pt for m in good])
+
+def matched_points(kp_a, kp_b, matches) -> tuple[np.ndarray, np.ndarray]:
+    src = np.float64([kp_a[match.queryIdx].pt for match in matches])
+    dst = np.float64([kp_b[match.trainIdx].pt for match in matches])
+    return src, dst
+
+
+def match_pair(
+    image_a: np.ndarray,
+    image_b: np.ndarray,
+    feature: str,
+    ratio: float,
+    ransac_iterations: int,
+    ransac_threshold: float,
+) -> MatchResult:
+    kp_a, kp_b, good = match_features(image_a, image_b, feature, ratio)
+    src, dst = matched_points(kp_a, kp_b, good)
     h, inliers = ransac_homography(src, dst, ransac_iterations, ransac_threshold)
     return MatchResult(kp_a, kp_b, good, h, inliers)
 
@@ -246,10 +260,13 @@ def stitch_images(
     ransac_iterations: int,
     ransac_threshold: float,
     match_dir: Path | None = None,
+    anchor: int = 0,
 ) -> np.ndarray:
     images = list(images)
     if len(images) < 2:
         raise ValueError("Stitching requires at least two images")
+    if not 0 <= anchor < len(images):
+        raise ValueError("Reference image index is outside the input sequence")
     transforms = [np.eye(3)]
     for index, (previous, current) in enumerate(zip(images, images[1:]), start=1):
         try:
@@ -261,6 +278,9 @@ def stitch_images(
         if match_dir is not None:
             save_match_visualization(previous, current, result, match_dir / f"pair_{index:02d}.jpg")
         print(f"Pair {index}–{index + 1}: {int(result.inlier_mask.sum())}/{len(result.matches)} inlier matches")
+    if anchor != 0:
+        reference = transforms[anchor]
+        transforms = [np.linalg.solve(reference, transform) for transform in transforms]
     return compose_panorama(images, transforms)
 
 
@@ -272,6 +292,7 @@ def main() -> None:
     parser.add_argument("--ratio", type=float, default=0.75, help="Lowe ratio-test threshold")
     parser.add_argument("--ransac-iterations", type=int, default=2000)
     parser.add_argument("--ransac-threshold", type=float, default=3.0, help="Inlier reprojection error in pixels")
+    parser.add_argument("--anchor", choices=["first", "middle"], default="first", help="Image that defines the output plane")
     parser.add_argument("--save-matches", type=Path)
     args = parser.parse_args()
     try:
@@ -281,7 +302,7 @@ def main() -> None:
         print(f"Loaded {len(images)} images: {', '.join(p.name for p in paths)}")
         panorama = stitch_images(
             images, args.feature, args.ratio, args.ransac_iterations,
-            args.ransac_threshold, args.save_matches,
+            args.ransac_threshold, args.save_matches, anchor=len(images) // 2 if args.anchor == "middle" else 0,
         )
         save_image(args.output, panorama)
     except (OSError, ValueError, RuntimeError, cv2.error) as exc:
